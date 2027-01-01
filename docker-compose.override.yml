@@ -1,0 +1,39 @@
+services:
+  otel-collector:
+    environment:
+      - DOCKER_API_VERSION=1.44
+    volumes:
+      - ./src/otel-collector/otelcol-config-local.yml:/etc/otelcol-config.yml
+  recommendation:
+    deploy:
+      resources:
+        limits:
+          memory: 512M
+  frontend-proxy:
+    environment:
+      - ENVOY_ADDR=0.0.0.0
+      - ENVOY_ADMIN_PORT=9901
+      - CHATBOT_HOST=frontend
+      - CHATBOT_PORT=8080
+      - FIREPIT_HOST=frontend
+      - FIREPIT_PORT=8080
+      - JAEGER_UI_PORT=16686
+      - OPAMP_SERVER_HOST=frontend
+      - OPAMP_SERVER_UI_PORT=8080
+      - TELEMETRY_DOCS_HOST=frontend
+      - TELEMETRY_DOCS_PORT=8080
+      - OTEL_SERVICE_NAMESPACE=opentelemetry-demo
+  product-catalog:
+    image: product-catalog:local
+  frontend:
+    environment:
+      - SHIPPING_ADDR=http://shipping:50050
+      - OTEL_EXPORTER_OTLP_ENDPOINT=http://otel-collector:4318
+  shipping:
+    environment:
+      - FLAGD_HOST=flagd
+      - FLAGD_PORT=8013
+  checkout:
+    environment:
+      - SHIPPING_ADDR=http://shipping:50050
+      - OTEL_EXPORTER_OTLP_ENDPOINT=http://otel-collector:4318
