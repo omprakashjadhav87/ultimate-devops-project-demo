@@ -8,8 +8,7 @@ metadata:
 spec:
   ingressClassName: alb
   rules:
-    - host: example.com
-      http:
+     - http:
         paths:
           - path: "/"
             pathType: Prefix
